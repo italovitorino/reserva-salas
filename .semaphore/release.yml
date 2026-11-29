@@ -1,0 +1,25 @@
+version: v1.0
+name: "Etapa 3 - Lançamento"
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+global_job_config:
+  secrets:
+    - name: dockerhub
+blocks:
+  - name: "Publicação da release"
+    task:
+      jobs:
+        - name: "Publicar imagem versionada no Docker Hub"
+          commands:
+            - checkout
+            - export IMAGE="$DOCKER_USERNAME/reserva-salas"
+            - export VERSION="1.0.${SEMAPHORE_WORKFLOW_NUMBER}"
+            - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+            - docker pull "$IMAGE:$SEMAPHORE_GIT_SHA"
+            - docker tag "$IMAGE:$SEMAPHORE_GIT_SHA" "$IMAGE:$VERSION"
+            - docker tag "$IMAGE:$SEMAPHORE_GIT_SHA" "$IMAGE:latest"
+            - docker push "$IMAGE:$VERSION"
+            - docker push "$IMAGE:latest"
+            - ./scripts/smoke-test-release.sh

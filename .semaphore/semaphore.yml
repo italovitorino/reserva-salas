@@ -1,0 +1,63 @@
+version: v1.0
+name: "Etapa 1 - Commit"
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+global_job_config:
+  prologue:
+    commands:
+      - sem-version java 21
+      - export MAVEN_OPTS="-Dmaven.repo.local=.m2"
+      - checkout
+      - cache restore maven-$(checksum pom.xml)
+blocks:
+  - name: "Build (compilação)"
+    dependencies: []
+    task:
+      jobs:
+        - name: "mvn compile"
+          commands:
+            - ./mvnw -B -ntp compile
+            - cache store maven-$(checksum pom.xml) .m2
+  - name: "Testes de unidade"
+    dependencies: ["Build (compilação)"]
+    task:
+      jobs:
+        - name: "mvn test"
+          commands:
+            - ./mvnw -B -ntp test
+      epilogue:
+        always:
+          commands:
+            - test-results publish target/surefire-reports || true
+  - name: "Testes de integração"
+    dependencies: ["Testes de unidade"]
+    task:
+      jobs:
+        - name: "mvn verify (Failsafe)"
+          commands:
+            - ./mvnw -B -ntp verify -DskipUTs=true
+      epilogue:
+        always:
+          commands:
+            - test-results publish target/failsafe-reports || true
+  - name: "Empacotamento"
+    dependencies: ["Testes de integração"]
+    task:
+      jobs:
+        - name: "mvn package"
+          commands:
+            - ./mvnw -B -ntp package -DskipTests
+            - artifact push workflow target/reserva-salas.jar --force
+after_pipeline:
+  task:
+    jobs:
+      - name: "Relatório de testes"
+        commands:
+          - test-results gen-pipeline-report || true
+promotions:
+  - name: "Etapa 2 - Teste de Aceitação"
+    pipeline_file: acceptance.yml
+    auto_promote:
+      when: "branch = 'main' AND result = 'passed'"
