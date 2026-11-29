@@ -1,0 +1,25 @@
+# Maven
+target/
+.m2/
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+bin/
+out/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credenciais e configurações locais
+.env
+.env.*
+.claude/
