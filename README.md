@@ -146,14 +146,14 @@ flowchart LR
 
 ## Implantação / Como usar a release
 
-A entrega é a imagem publicada no Docker Hub: <https://hub.docker.com/r/<USUARIO_DOCKERHUB>/reserva-salas>
+A entrega é a imagem publicada no Docker Hub: <https://hub.docker.com/r/italovitorinobs/reserva-salas>
 
 ```bash
 # Última versão
-docker run -p 8080:8080 <USUARIO_DOCKERHUB>/reserva-salas:latest
+docker run -p 8080:8080 italovitorinobs/reserva-salas:latest
 
 # Versão específica
-docker run -p 8080:8080 <USUARIO_DOCKERHUB>/reserva-salas:1.0.1
+docker run -p 8080:8080 italovitorinobs/reserva-salas:1.0.1
 ```
 
 Depois, acesse `http://localhost:8080/api/salas`. Os dados ficam em memória e são recriados a cada execução.
