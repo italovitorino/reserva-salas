@@ -1,0 +1,3 @@
+# A imagem é só de runtime: o contexto precisa apenas do jar já construído
+*
+!target/reserva-salas.jar
