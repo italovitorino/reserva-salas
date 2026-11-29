@@ -1,0 +1,41 @@
+version: v1.0
+name: "Etapa 2 - Teste de Aceitação"
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+global_job_config:
+  secrets:
+    - name: dockerhub
+  prologue:
+    commands:
+      - sem-version java 21
+      - export MAVEN_OPTS="-Dmaven.repo.local=.m2"
+      - checkout
+      - cache restore maven-$(checksum pom.xml)
+blocks:
+  - name: "Aceitação no container"
+    task:
+      jobs:
+        - name: "Cucumber + RestAssured contra o container"
+          commands:
+            - export IMAGE="$DOCKER_USERNAME/reserva-salas"
+            - mkdir -p target
+            - artifact pull workflow reserva-salas.jar -d target/reserva-salas.jar
+            # Login antes do build: evita o limite de pulls anônimos do Docker Hub
+            - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+            - docker build -t "$IMAGE:$SEMAPHORE_GIT_SHA" .
+            - docker run -d --name app -p 8080:8080 "$IMAGE:$SEMAPHORE_GIT_SHA"
+            - ./scripts/wait-for-health.sh http://localhost:8080/actuator/health 120
+            - ./mvnw -B -ntp -Pacceptance test -DbaseUrl=http://localhost:8080
+            - docker push "$IMAGE:$SEMAPHORE_GIT_SHA"
+      epilogue:
+        always:
+          commands:
+            - docker logs app || true
+            - test-results publish target/surefire-reports || true
+promotions:
+  - name: "Etapa 3 - Lançamento"
+    pipeline_file: release.yml
+    auto_promote:
+      when: "branch = 'main' AND result = 'passed'"
