@@ -38,7 +38,7 @@ O horário de referência é o de `America/Sao_Paulo`.
 | PATCH | `/api/reservas/{id}/cancelar` | Cancela uma reserva |
 | GET | `/actuator/health` | Verificação de saúde |
 
-A aplicação sobe com 3 salas e 1 usuário de exemplo (ids a partir de 1). Os exemplos abaixo são para bash; no PowerShell, use o Git Bash.
+A aplicação sobe com 3 salas e 1 usuário de exemplo (ids a partir de 1). Os exemplos abaixo são para bash; para o PowerShell, veja [Exemplos no PowerShell](#exemplos-no-powershell).
 
 ```bash
 # Cadastrar sala
@@ -79,6 +79,21 @@ Os erros seguem um formato único (códigos 400, 404, 409 e 422):
   "erro": "Conflito de reserva",
   "mensagem": "RN07: já existe uma reserva ativa para a sala neste horário"
 }
+```
+
+## Exemplos no PowerShell
+
+No PowerShell 7 (`pwsh`), os mesmos pedidos podem ser feitos com `Invoke-RestMethod`, que já devolve o JSON como objeto. O Windows PowerShell 5.1 exibe os acentos incorretamente, porque lê a resposta como ISO-8859-1.
+
+```powershell
+# Listar salas
+Invoke-RestMethod http://localhost:8080/api/salas
+
+# Cadastrar sala
+Invoke-RestMethod -Method Post http://localhost:8080/api/salas -ContentType "application/json" -Body '{"nome":"Sala 202","capacidade":20}'
+
+# Criar reserva (use uma data futura)
+Invoke-RestMethod -Method Post http://localhost:8080/api/reservas -ContentType "application/json" -Body '{"salaId":1,"usuarioId":1,"inicio":"2030-01-15T10:00:00","fim":"2030-01-15T11:00:00","participantes":5}'
 ```
 
 ## Como rodar localmente

@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Exemplos de uso da API no PowerShell, no README.
+
 ## [1.0.0] - 2026-11-29
 
 ### Adicionado
